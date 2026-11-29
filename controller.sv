@@ -10,6 +10,7 @@
 //Outputs:
 //  Program Counter (pc) [31:0] 
 //  Program Counter + 4 (pc_pl4) [31:0]
+//  Program Counter + Immediate (pc_imm) [31:0]
 
 // Functionality:
 // Normal Case:
@@ -38,7 +39,8 @@ module controller (
     input  logic [31:0] rs1_val, // 
     input  logic        branch_taken, // Returned from ALU, Binary (high or low)
     output logic [31:0] pc, // Program counter value
-    output logic [31:0] pc_pl4 // Program counter plus 4 for JAL instructions
+    output logic [31:0] pc_pl4, // Program counter plus 4 for JAL instructions
+    output logic [31:0] pc_imm // Program counter plus imm for AUIPC instructions
 );
 
 
@@ -56,6 +58,7 @@ localparam logic [6:0] BRANCH = 7'b1100011;
 logic [31:0] pc_next; // Value to be written to PC
 
 assign pc_pl4 = pc + 32'd4;
+assign pc_imm = pc + imm; // Sent to top so AUIPC can write it to rd
 
 // Decide where to go next
 always_comb begin
@@ -69,6 +72,8 @@ end
 
 // Remember the value determined in always_comb
 always_ff @(posedge clk) begin
-  if (reset)         pc <= 32'h0; // Reset the program counter to 0
+  if (reset)         pc <= 32'h0000_1000; // Reset the program counter to the start of instruction memory
   else if (pc_wrt) pc <= pc_next; // Write the PC value determined in always_comb to the output register
 end
+
+endmodule
