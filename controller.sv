@@ -68,7 +68,7 @@ module controller (
 
   // Remember the value determined in always_comb
   always_ff @(posedge clk) begin
-    if (reset)         pc <= 32'h0; // Reset the program counter to 0
+    if (reset)         pc <= 32'h0000_1000; // Reset the program counter to 0
     else if (pc_wrt) pc <= pc_next; // Write the PC value determined in always_comb to the output register
   end
 
