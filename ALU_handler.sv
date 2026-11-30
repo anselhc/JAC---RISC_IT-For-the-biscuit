@@ -25,12 +25,11 @@ always_comb begin
             arg1 = source_reg1;
             arg2 = source_reg2;
             alu_func = funct3;
-            if (immediate != 0) begin
-                neg_arith = 1'b1;
-            end
+            neg_arith = (immediate) ? 1'b1 : 1'b0;
             destination_reg = data_out;
         end
         I_ALU: begin
+            neg_arith = 1'b0;
             arg1 = source_reg1;
             arg2 = immediate;
             alu_func = funct3;
@@ -42,12 +41,14 @@ always_comb begin
         end
         I_LOAD,
         S_STORE: begin
+            neg_arith = 1'b0;
             arg1 = source_reg1;
             arg2 = immediate;
             alu_func = 3'b000; // Add
             destination_reg = data_out;
         end
         B_BRANCH: begin
+            neg_arith = 1'b0;
             unique case (funct3)
                 3'b000: destination_reg = (source_reg1 == source_reg2);
                 3'b001: destination_reg = ~(source_reg1 == source_reg2);
