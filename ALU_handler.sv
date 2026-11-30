@@ -16,6 +16,7 @@ logic[31:0] data_out;
 logic neg_arith = 1'b0;
 logic[31:0] arg1;
 logic[31:0] arg2;
+logic[2:0] alu_func;
 
 // ALU operation
 always_comb begin
@@ -52,6 +53,8 @@ always_comb begin
                 3'b001: destination_reg = ~(source_reg1 == source_reg2);
                 default : begin
                     alu_func = funct3 >> 2;
+                    arg1 = source_reg1;
+                    arg2 = source_reg2;
                     destination_reg = (funct3[0]) ? ~data_out : data_out;
                 end
             endcase
