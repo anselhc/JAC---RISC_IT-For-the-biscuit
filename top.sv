@@ -263,22 +263,23 @@ module top (
         end
     end
 
-controller u_controller (
+controller u_controller ( // handles movement of program counter (including things like immediates)
         .clk          (clk),
         .reset        (reset),
-        .pc_wrt       (pc_wrt),
-        .op_code      (op_code),
+        .pc_wrt       (pc_wrt), // If writing to pc this needs to be high
+        .op_code      (op_code), 
         .imm          (imm),
         .rs1_val      (rs1_val),
-        .branch_taken (branch_taken),
+        .branch_taken (branch_taken), // from ALU (but I did this)
         .pc           (PC),
-        .pc_pl4       (pc_pl4)
+        .pc_pl4       (pc_pl4),
+        .pc_imm       (pc_imm) //// Connect this
     );
 
     ALU_handler u_alu (
         .funct3          (funct3),
-        .op_code         (op_code),
-        .immediate       (imm[11:0]), //// this is wrong!!!!!... I think
+        .op_code         (op_code), // Change this to instruction type (ALU will no longer convert for itself)
+        .immediate       (imm), //// ones that use more then 12 bits (u/j) do not interface with ALU -> ALU handles this
         .source_reg1     (alu_op1),
         .source_reg2     (alu_op2),
         .destination_reg (alu_out)
