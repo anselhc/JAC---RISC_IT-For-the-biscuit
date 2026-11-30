@@ -2,6 +2,11 @@
 import instruction_type_pkg::*;
 
 module top (
+    /// IDK what these do but memory module doesn't work without them
+    parameter IMEM_INIT_FILE_PREFIX = "",
+    parameter DMEM_INIT_FILE_PREFIX = "",
+    parameter CLK_FREQ              = 12000000
+    )(
     input  logic clk,
     output logic RGB_R,
     output logic RGB_G,
@@ -40,6 +45,13 @@ module top (
 
     // Control & mux select signals
     logic        reset;
+    // Delay to let FPGA settle
+    logic [3:0] por_cnt = 4'd0;
+    always_ff @(posedge clk) begin
+        if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
+    end
+    assign reset = (por_cnt != 4'hF);
+
     logic        pc_wrt;
     logic        dmem_wren;
     logic        sel_op1;    // 0: rs1_val, 1: PC
@@ -118,6 +130,12 @@ module top (
         out (mux rd) -> rdv
 
         */
+        // Initial vals 
+        ir_write  = 1'b0;
+        dmem_wren = 1'b0;
+        pc_wrt    = 1'b0;
+        rf_wren   = 1'b0;
+
         // functs from op_code
         if (decode) begin
             ir_write = 1'b1;
@@ -207,6 +225,8 @@ module top (
             J_JAL, I_JALR: begin
                 rd_sel  = 2'd2; // pc_pl4
             end
+            default: begin
+            end
         endcase
     end
 
@@ -259,6 +279,7 @@ module top (
 
     // IMM
     always_comb begin
+        imm = 32'd0;
         case (current_instr_type)
             I_ALU, I_LOAD, I_JALR: begin
                 imm = {{20{instr[31]}}, instr[31:20]};
@@ -303,8 +324,8 @@ controller u_controller (
         .funct3          (funct3),
         .op_code         (op_code),
         .immediate       (imm[11:0]), //// this is wrong!!!!!... I think
-        .source_reg1     (rs1_val),
-        .source_reg2     (rs2_val),
+        .source_reg1     (alu_op1),
+        .source_reg2     (alu_op2),
         .destination_reg (alu_out)
     );
 

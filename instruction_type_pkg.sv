@@ -1,4 +1,4 @@
-package instruction_type_pkg:
+package instruction_type_pkg;
     typedef enum logic [3:0] {
         R_ALU,      // 0110011: Register-Register ALU
         I_ALU,      // 0010011: Immediate ALU

@@ -43,37 +43,36 @@ module controller (
     output logic [31:0] pc_imm // Program counter plus imm for AUIPC instructions
 );
 
+  // Define Opcodes
+  localparam logic [6:0] JAL    = 7'b1101111; 
+  localparam logic [6:0] JALR   = 7'b1100111; 
+  localparam logic [6:0] BRANCH = 7'b1100011; 
 
-// Define Opcodes
-localparam logic [6:0] JAL    = 7'b1101111; 
-localparam logic [6:0] JALR   = 7'b1100111; 
-localparam logic [6:0] BRANCH = 7'b1100011; 
+  // Logic flow:
+  // 1. Determine instruction type
+  // 2. Have a bunch of cases for the instruction types
+  // 3. Process the specific case
+  // 4. Write PC
 
-// Logic flow:
-// 1. Determine instruction type
-// 2. Have a bunch of cases for the instruction types
-// 3. Process the specific case
-// 4. Write PC
+  logic [31:0] pc_next; // Value to be written to PC
 
-logic [31:0] pc_next; // Value to be written to PC
-
-assign pc_pl4 = pc + 32'd4;
+  assign pc_pl4 = pc + 32'd4;
 assign pc_imm = pc + imm; // Sent to top so AUIPC can write it to rd
 
-// Decide where to go next
-always_comb begin
-  unique case (op_code)
-    JAL:    pc_next = pc + imm; // Jump imm / 4 instructions
-    JALR:   pc_next = (rs1_val + imm) & ~32'h1; // Ensure the final bit is always 0 so there are no odd memory addresses
-    BRANCH: pc_next = branch_taken ? pc + imm : pc_pl4; // If true, pc + imm, if false pc + 4 like normal
-    default:   pc_next = pc_pl4;
-  endcase
-end
+  // Decide where to go next
+  always_comb begin
+    unique case (op_code)
+      JAL:    pc_next = pc + imm; // Jump imm / 4 instructions
+      JALR:   pc_next = (rs1_val + imm) & ~32'h1; // Ensure the final bit is always 0 so there are no odd memory addresses
+      BRANCH: pc_next = branch_taken ? pc + imm : pc_pl4; // If true, pc + imm, if false pc + 4 like normal
+      default:   pc_next = pc_pl4;
+    endcase
+  end
 
-// Remember the value determined in always_comb
-always_ff @(posedge clk) begin
-  if (reset)         pc <= 32'h0000_1000; // Reset the program counter to the start of instruction memory
-  else if (pc_wrt) pc <= pc_next; // Write the PC value determined in always_comb to the output register
-end
+  // Remember the value determined in always_comb
+  always_ff @(posedge clk) begin
+    if (reset)         pc <= 32'h0000_1000; // Reset the program counter to 0
+    else if (pc_wrt) pc <= pc_next; // Write the PC value determined in always_comb to the output register
+  end
 
 endmodule
