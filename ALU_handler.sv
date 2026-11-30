@@ -49,12 +49,17 @@ always_comb begin
         end
         B_BRANCH: begin
             neg_arith = 1'b0;
+            arg1 = 0;
+            arg2 = 0;
             unique case (funct3)
-                arg1 = 0;
-                arg2 = 0;
-                alu_func = 0;
-                3'b000: destination_reg = (source_reg1 == source_reg2);
-                3'b001: destination_reg = ~(source_reg1 == source_reg2);
+                3'b000 begin: 
+                    alu_func = 0;
+                    destination_reg = (source_reg1 == source_reg2);
+                end
+                3'b001 begin: 
+                    alu_func = 0;
+                    destination_reg = ~(source_reg1 == source_reg2);
+                end
                 default : begin
                     alu_func = funct3 >> 2;
                     arg1 = source_reg1;
