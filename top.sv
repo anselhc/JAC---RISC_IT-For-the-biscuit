@@ -278,7 +278,8 @@ controller u_controller ( // handles movement of program counter (including thin
 
     ALU_handler u_alu (
         .funct3          (funct3),
-        .op_code         (op_code), // Change this to instruction type (ALU will no longer convert for itself)
+        // .op_code         (op_code), // Change this to instruction type (ALU will no longer convert for itself)
+        .instr_type      (current_instr_type),
         .immediate       (imm), //// ones that use more then 12 bits (u/j) do not interface with ALU -> ALU handles this
         .source_reg1     (alu_op1),
         .source_reg2     (alu_op2),
