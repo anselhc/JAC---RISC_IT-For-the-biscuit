@@ -68,6 +68,7 @@ module riscv_tb;
         end 
 
         // Check memory words at 0x0, 0x4, 0x8
+        // This is seperate from the other parts and only looks at test instructions lines 36-38
         for (addr = 0; addr <= 8; addr = addr + 4) begin // Move four bytes forward each time, one word per loop
             word = {u0.u_memory.dmem3.memory[addr / 4], // Byte 3 (bits 31:24), divide by 4 since each memory holds one byte per word
                     u0.u_memory.dmem2.memory[addr / 4], // Byte 2 (bits 23:16)
