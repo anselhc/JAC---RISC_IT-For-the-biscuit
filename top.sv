@@ -102,34 +102,6 @@ module top (
     end
 
     always_comb begin
-        /* let "register file" == "RF". "instruction register" == "IR"
-        High level connections
-
-        IR output -> Immed gen // Immediate and funct7 are passed into the same logic for ALU, which handles selecting the proper values based on the instruction type
-        IR output[] -> rs1 (register file)
-        IR output[] -> rs2 (register file)
-        IR output[] -> rd (register file)
-        PC -> 1 (mux 1)
-        pc_pl4 -> 2 (mux rd)
-
-        Immed gen -> 1 (mux 2)
-        Immed gen -> 3 (mux rd)
-        rs2v (rf) -> 0 (mux 2)
-        rs2v (rf) -> in (Dmem)
-
-        rs1v (rf) -> 0 (mux 1)
-        IR -> funct3 || funct7 (ALU 2)
-        out (Dmem) -> 1 (mux rd)
-
-        out (mux 1) -> op1 (ALU 2)
-        out (mux 2) -> op2 (ALU 2)
-        
-        ALU2_out -> 0 (mux rd)
-        ALU2_out -> address (Dmem)
-
-        out (mux rd) -> rdv
-
-        */
         // Initial vals 
         ir_write  = 1'b0;
         dmem_wren = 1'b0;
@@ -229,23 +201,6 @@ module top (
             end
         endcase
     end
-
-    // always_comb begin
-    // // always_comb logic [3:0] instruction_type(input logic [6:0] op_code)
-    //     unique case (op_code)
-    //         7'b0110011: sel_op1 = 0, sel_op2 = 0 // R-type (Register-Register ALU)
-    //         7'b0010011: // I-type (Immediate ALU)
-    //         7'b0000011: // I-type (Loads)
-    //         7'b1100111: // I-type (Jump & Link Register - JALR)
-    //         7'b1110011: // I-type (Environment / System)
-    //         7'b0001111: // I-type (Misc Memory - Fences)
-    //         7'b0100011: sel_op2 = 1, sel_op2 = 0, wren = 1, // S-type (Store)
-    //         7'b1100011: // B-type (Branch)
-    //         7'b0110111: wren = 1, rd_sel = 3 // U-type (Upper Immediate - LUI) -> set MUX 2 to pos 3 to read in imm_u value, have write enabled
-    //         7'b0010111: wren = 1, rd_sel = 0, sel_op2 = 1, sel_op1 = 1// U-type (Add Upper Imm to PC - AUIPC)
-    //         7'b1101111: // J-type (Jump & Link - JAL)
-    //     endcase
-    // end
 
     // De-code op-code to instr
     always_comb begin
