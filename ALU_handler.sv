@@ -14,6 +14,8 @@ module ALU_handler (
 
 logic[31:0] data_out;
 logic neg_arith = 1'b0;
+logic[31:0] arg1;
+logic[31:0] arg2;
 
 // ALU operation
 always_comb begin
