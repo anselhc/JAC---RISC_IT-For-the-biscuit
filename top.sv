@@ -14,8 +14,7 @@ module top #(
 );
 
     //
-    instr_type_t current_instr_type;
-
+    instruction_type_pkg::instr_type_t current_instr_type;
     //
     logic [31:0] PC; // Program counter
     logic [31:0] pc_imm;
