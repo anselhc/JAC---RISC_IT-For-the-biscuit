@@ -1,7 +1,7 @@
 // Top module. Connects components together to have functional RISC-V architecture
 import instruction_type_pkg::*;
 
-module top (
+module top #(
     /// IDK what these do but memory module doesn't work without them
     parameter IMEM_INIT_FILE_PREFIX = "",
     parameter DMEM_INIT_FILE_PREFIX = "",
@@ -18,6 +18,7 @@ module top (
 
     //
     logic [31:0] PC; // Program counter
+    logic [31:0] pc_imm;
 
     // IMM
     logic [31:0] instr; // instruction
@@ -263,7 +264,7 @@ module top (
         end
     end
 
-controller u_controller ( // handles movement of program counter (including things like immediates)
+    controller u_controller ( // handles movement of program counter (including things like immediates)
         .clk          (clk),
         .reset        (reset),
         .pc_wrt       (pc_wrt), // If writing to pc this needs to be high
@@ -299,7 +300,7 @@ controller u_controller ( // handles movement of program counter (including thin
         .imem_address  (PC),
         .imem_data_out (imem_data),
         .dmem_data_out (dmem_out),
-        .reset         (reset),
+        .reset         (mem_reset_unused),
         .led           (),          // Connect to a top-level port if needed
         .red           (RGB_R),
         .green         (RGB_G),
