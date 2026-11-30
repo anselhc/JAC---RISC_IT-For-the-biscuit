@@ -3,7 +3,7 @@ import instruction_type_pkg::*;
 
 module top #(
     /// IDK what these do but memory module doesn't work without them
-    parameter IMEM_INIT_FILE_PREFIX = "",
+    parameter IMEM_INIT_FILE_PREFIX = "rv32i_tests",
     parameter DMEM_INIT_FILE_PREFIX = "",
     parameter CLK_FREQ              = 12000000
     )(
