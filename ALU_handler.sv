@@ -50,6 +50,9 @@ always_comb begin
         B_BRANCH: begin
             neg_arith = 1'b0;
             unique case (funct3)
+                arg1 = 0;
+                arg2 = 0;
+                alu_func = 0;
                 3'b000: destination_reg = (source_reg1 == source_reg2);
                 3'b001: destination_reg = ~(source_reg1 == source_reg2);
                 default : begin
