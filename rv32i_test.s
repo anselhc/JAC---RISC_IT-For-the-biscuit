@@ -33,3 +33,20 @@
     lhu x21, -4(x0)         # pc = 0x107C, x21 = 0x0000C0C0
     lb x22, -4(x0)          # pc = 0x1080, x22 = 0xFFFFFFC0
     lbu x23, -4(x0)         # pc = 0x1084, x23 = 0x000000C0
+
+
+Instructions that aren’t in Brad’s test:
+and
+andi
+bge
+bgeu
+bne
+or
+sh
+slli
+slti
+sltiu
+sra
+srl
+sw
+xor
