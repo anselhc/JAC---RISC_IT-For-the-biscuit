@@ -52,11 +52,11 @@ always_comb begin
             arg1 = 0;
             arg2 = 0;
             unique case (funct3)
-                3'b000 begin: 
+                3'b000: begin 
                     alu_func = 0;
                     destination_reg = (source_reg1 == source_reg2);
                 end
-                3'b001 begin: 
+                3'b001: begin
                     alu_func = 0;
                     destination_reg = ~(source_reg1 == source_reg2);
                 end
