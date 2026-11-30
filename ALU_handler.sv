@@ -20,7 +20,7 @@ always_comb begin
             arg2 = source_reg2;
             alu_func = funct3;
             if (immediate != 0) begin
-                neg_arithmetic = 1'b1;
+                neg_arith = 1'b1;
             end
             destination_reg = data_out;
         end
@@ -30,7 +30,7 @@ always_comb begin
             alu_func = funct3;
             if (funct3 == 3'b101) begin
                 // The bit next to MSB indicates an arithmetic shift
-                neg_arithmetic = immediate[10];
+                neg_arith = immediate[10];
             end
             destination_reg = data_out;
         end
