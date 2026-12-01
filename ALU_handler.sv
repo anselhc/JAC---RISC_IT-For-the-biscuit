@@ -6,7 +6,7 @@ import instruction_type_pkg::*;
 module ALU_handler (
     input logic         [2:0] funct3,
     input logic         [6:0] instruction_type,
-    input logic         [11:0] immediate,
+    input logic         [31:0] immediate,
     input logic signed  [31:0] source_reg1,
     input logic signed  [31:0] source_reg2,
     output logic        [31:0] destination_reg
@@ -14,8 +14,8 @@ module ALU_handler (
 
 logic[31:0] data_out;
 logic neg_arith = 1'b0;
-logic[31:0] arg1;
-logic[31:0] arg2;
+logic signed [31:0] arg1;
+logic signed [31:0] arg2;
 logic[2:0] alu_func;
 
 // ALU operation
