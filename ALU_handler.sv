@@ -63,7 +63,7 @@ always_comb begin
                     destination_reg = ~(source_reg1 == source_reg2);
                 end
                 default : begin
-                    alu_func = funct3 >> 2;
+                    alu_func = funct3 >> 1;
                     arg1 = source_reg1;
                     arg2 = source_reg2;
                     destination_reg = (funct3[0]) ? ~data_out : data_out;
