@@ -29,13 +29,15 @@ always_comb begin
             destination_reg = data_out;
         end
         I_ALU: begin
-            neg_arith = 1'b0;
-            arg1 = source_reg1;
-            arg2 = immediate;
             alu_func = funct3;
-            if (funct3 == 3'b101) begin
+            arg1 = source_reg1;
+            if (funct3[1:0] == 2'b01) begin
                 // The bit next to MSB indicates an arithmetic shift
+                arg2 = immediate[4:0];
                 neg_arith = immediate[10];
+            end else begin
+                arg2 = immediate[11:0];
+                neg_arith = 1'b0;
             end
             destination_reg = data_out;
         end
@@ -43,7 +45,7 @@ always_comb begin
         S_STORE: begin
             neg_arith = 1'b0;
             arg1 = source_reg1;
-            arg2 = immediate;
+            arg2 = immediate[11:0];
             alu_func = 3'b000; // Add
             destination_reg = data_out;
         end

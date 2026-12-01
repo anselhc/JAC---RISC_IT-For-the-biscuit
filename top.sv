@@ -224,8 +224,8 @@ module top #(
     integer i;
     always_ff @(posedge clk) begin
         if (reset) begin
-            for (i = 0; i < 32; i = i + 1) begin
-                rf[i] <= 32'd0;
+            for (i = 0; i < 32; i++) begin
+                rf[i] <= 0;
             end
         end else if (rf_wren && (rd != 5'd0)) begin
             rf[rd] <= rd_val;
@@ -236,6 +236,9 @@ module top #(
     always_comb begin
         imm = 32'd0;
         case (current_instr_type)
+            R_ALU: begin
+                imm[6:0] = instr[31:25];
+            end
             I_ALU, I_LOAD, I_JALR: begin
                 imm = {{20{instr[31]}}, instr[31:20]};
             end
