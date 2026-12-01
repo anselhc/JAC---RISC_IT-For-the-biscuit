@@ -6,7 +6,7 @@ import instruction_type_pkg::*;
 module ALU_handler (
     input logic         [2:0] funct3,
     input logic         [6:0] instruction_type,
-    input logic         [31:0] immediate,
+    input logic signed  [31:0] immediate,
     input logic signed  [31:0] source_reg1,
     input logic signed  [31:0] source_reg2,
     output logic        [31:0] destination_reg
@@ -36,7 +36,7 @@ always_comb begin
                 arg2 = immediate[4:0];
                 neg_arith = immediate[10];
             end else begin
-                arg2 = immediate[11:0];
+                arg2 = immediate;
                 neg_arith = 1'b0;
             end
             destination_reg = data_out;
@@ -45,7 +45,7 @@ always_comb begin
         S_STORE: begin
             neg_arith = 1'b0;
             arg1 = source_reg1;
-            arg2 = immediate[11:0];
+            arg2 = immediate;
             alu_func = 3'b000; // Add
             destination_reg = data_out;
         end

@@ -46,21 +46,21 @@
 
 # Branches, all taken so they skip the next line
     beq x1, x1, 8           # if x1 == x1 (always true), jump ahead 8 bytes, skipping the next line | pc = 0x107C
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x1080, skipped
+    addi x31, x31, 0         # skipped by the branch above; x31 should stay 0 | pc = 0x1080, skipped 
     bne x1, x2, 8           # if x1 != x2 (5 != 3, true), jump ahead 8 bytes | pc = 0x1084
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x1088, skipped
-    blt x2, x1, 8           # if x2 < x1 signed (3 < 5, true), jump ahead 8 bytes | pc = 0x108C
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x1090, skipped
+    addi x31, x31, 0         # skipped by the branch above; x31 should stay 0 | pc = 0x1088, skipped
+    blt x2, x1, 8           # if x2 < x1 signed (3 < 5, true), jump ahead 8 bytes | pc = 0x108C (PROBLEM CHILD)
+    addi x31, x31, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x1090, skipped 
     bge x1, x2, 8           # if x1 >= x2 signed (5 >= 3, true), jump ahead 8 bytes | pc = 0x1094
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x1098, skipped
-    bltu x2, x1, 8          # if x2 < x1 unsigned (3 < 5, true), jump ahead 8 bytes | pc = 0x109C
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x10A0, skipped
+    addi x31, x31, 0         # skipped by the branch above; x31 should stay 0 | pc = 0x1098, skipped
+    bltu x2, x1, 8          # if x2 < x1 unsigned (3 < 5, true), jump ahead 8 bytes | pc = 0x109C (PROBLEM CHILD)
+    addi x31, x31, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x10A0, skipped
     bgeu x1, x2, 8          # if x1 >= x2 unsigned (5 >= 3, true), jump ahead 8 bytes | pc = 0x10A4
-    addi x31, x0, 1         # skipped by the branch above; x31 should stay 0 | pc = 0x10A8, skipped
+    addi x31, x31, 0        # skipped by the branch above; x31 should stay 0 | pc = 0x10A8, skipped
 
 # Jumps
     jal x29, 8              # save the address of the next line in x29, then jump ahead 8 bytes | pc = 0x10AC, x29 = 0x000010B0
-    addi x31, x0, 1         # skipped by the jump above; x31 should stay 0 | pc = 0x10B0, skipped
+    addi x31, x31, 0         # skipped by the jump above; x31 should stay 0 | pc = 0x10B0, skipped
     jalr x30, 12(x29)       # save the next address in x30, jump to x29 + 12 (0x10B0 + 12 = 0x10BC) | pc = 0x10B4, x30 = 0x000010B8, goes to 0x10BC
-    addi x31, x0, 1         # skipped by the jump above; x31 should stay 0 | pc = 0x10B8, skipped
+    addi x31, x31, 0         # skipped by the jump above; x31 should stay 0 | pc = 0x10B8, skipped
     jal x0, 0               # jump to itself forever; writing to x0 throws the return address away | pc = 0x10BC, done, loops here forever
