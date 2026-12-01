@@ -83,7 +83,7 @@ module riscv_tb;
     end 
 
     always begin 
-        #4 
+        #8 
         clk = ~clk; 
     end 
 
