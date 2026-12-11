@@ -57,7 +57,7 @@ module controller (
   logic [31:0] pc_next; // Value to be written to PC
 
   assign pc_pl4 = pc + 32'd4;
-assign pc_imm = pc + imm; // Sent to top so AUIPC can write it to rd
+  assign pc_imm = pc + imm; // Sent to top so AUIPC can write it to rd
 
   // Decide where to go next
   always_comb begin
@@ -70,7 +70,7 @@ assign pc_imm = pc + imm; // Sent to top so AUIPC can write it to rd
   end
 
   // Remember the value determined in always_comb
-  always_ff @(posedge clk) begin
+  always_ff @(negedge clk) begin
     if (reset)         pc <= 32'h0000_1000; // Reset the program counter to 0
     else if (pc_wrt) pc <= pc_next; // Write the PC value determined in always_comb to the output register
   end

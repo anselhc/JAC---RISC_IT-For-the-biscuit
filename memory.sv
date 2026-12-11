@@ -43,16 +43,16 @@ module memory #(
     output logic    blue                    // Active-high PWM output for blue LED
 );
 
-    localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
+    // localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
     localparam TICKS_PER_MICROSECOND = CLK_FREQ / 1000000;
 
     // Declare variables associated with memory-mapped peripherals
     logic [31:0] leds = 32'd0;              // Address 0xFFFFFFFC, R/W, four 8-bit PWM duty-cycle values for the user LED and the RGB LEDs
-    logic [31:0] millis = 32'd0;            // Address 0xFFFFFFF8, R, count of milliseconds since processor started (mod 2^32)
+    // logic [31:0] millis = 32'd0;            // Address 0xFFFFFFF8, R, count of milliseconds since processor started (mod 2^32)
     logic [31:0] micros = 32'd0;            // Address 0xFFFFFFF4, R, count of microseconds since processor started (mod 2^32)
 
     logic [7:0] pwm_counter = 8'd0;
-    logic [$clog2(TICKS_PER_MILLISECOND) - 1:0] millis_counter = '0;
+    // logic [$clog2(TICKS_PER_MILLISECOND) - 1:0] millis_counter = '0;
     logic [$clog2(TICKS_PER_MICROSECOND) - 1:0] micros_counter = '0;
 
     // Declare variables associated with reading instruction memory
@@ -84,7 +84,7 @@ module memory #(
     logic dmem_unsigned = 1'b0;
 
     logic is_leds;
-    logic is_millis;
+    // logic is_millis;
     logic is_micros;
     logic is_dmem;
 
@@ -203,13 +203,13 @@ module memory #(
 
     // Handle data memory reads / writes
     assign is_leds = (dmem_address[31:2] == 30'h3FFFFFFF);
-    assign is_millis = (dmem_address[31:2] == 30'h3FFFFFFE);
+    // assign is_millis = (dmem_address[31:2] == 30'h3FFFFFFE);
     assign is_micros = (dmem_address[31:2] == 30'h3FFFFFFD);
     assign is_dmem = (dmem_address[31:12] == 20'd0);
 
     // Register funct3 and two lsbs of dmem address to preserve data out even 
     // if funct3 and the dmem address change in the middle of the clock cycle.
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         dmem_address1 <= dmem_address[1];
         dmem_address0 <= dmem_address[0];
         dmem_word <= funct3[1];
@@ -217,13 +217,13 @@ module memory #(
         dmem_unsigned <= funct3[2];
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (is_leds) begin
             dmem_data_value <= leds;
         end
-        else if (is_millis) begin
-            dmem_data_value <= millis;
-        end
+        // else if (is_millis) begin
+        //     dmem_data_value <= millis;
+        // end
         else if (is_micros) begin
             dmem_data_value <= micros;
         end
@@ -367,7 +367,7 @@ module memory #(
     end
 
     // Handle word, half word, and byte writes to the LEDs peripheral register
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (dmem_wren && is_leds) begin
             if (funct3[1]) begin
                 leds <= dmem_data_in;
@@ -390,7 +390,7 @@ module memory #(
     end
 
     // Implement PWM control for LED / RGB outputs
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         pwm_counter <= pwm_counter + 1;
     end
 
@@ -400,18 +400,18 @@ module memory #(
     assign blue = (pwm_counter < leds[7:0]);
 
     // Implement millis counter
-    always_ff @(posedge clk) begin
-        if (millis_counter == TICKS_PER_MILLISECOND - 1) begin
-            millis_counter <= '0;
-            millis <= millis + 1;
-        end
-        else begin
-            millis_counter <= millis_counter + 1;
-        end
-    end
+    // always_ff @(negedge clk) begin
+    //     if (millis_counter == TICKS_PER_MILLISECOND - 1) begin
+    //         millis_counter <= '0;
+    //         millis <= millis + 1;
+    //     end
+    //     else begin
+    //         millis_counter <= millis_counter + 1;
+    //     end
+    // end
 
     // Implement micros counter
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (micros_counter == TICKS_PER_MICROSECOND - 1) begin
             micros_counter <= '0;
             micros <= micros + 1;
@@ -421,7 +421,7 @@ module memory #(
         end
     end
 
-    assign reset = 1'b1;
+    assign reset = 0;
 
 endmodule
 
@@ -451,7 +451,7 @@ module memory_array #(
         end
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (write_enable) begin
             memory[address] <= data_in;
         end
