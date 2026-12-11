@@ -10,7 +10,8 @@ module top #(
     input  logic clk,
     output logic RGB_R,
     output logic RGB_G,
-    output logic RGB_B
+    output logic RGB_B,
+    output logic speaker_out
 );
 
     //
@@ -50,7 +51,7 @@ module top #(
     always_ff @(posedge clk) begin
         if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
     end
-    assign reset = (por_cnt != 4'hF);
+    assign reset = (por_cnt != 4'hF); /////Try always comb block -> 
 
     logic        pc_wrt;
     logic        dmem_wren;
@@ -307,8 +308,14 @@ module top #(
         .blue          (RGB_B)
     );
 
-endmodule
+    speaker_peripheral u_speaker (
+        .clk         (clk),
+        .reset       (reset),
+        .freq (rf[31]),
+        .speaker_out (speaker_out)
+    );
 
+endmodule
 
 
 // ALU will output register. Means sign extention or zeroing will occur somewhere relative to DMem
