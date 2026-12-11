@@ -56,7 +56,7 @@ module top #(
     logic        dmem_wren;
     logic        sel_op1;    // 0: rs1_val, 1: PC
     logic        sel_op2;    // 0: rs2_val, 1: imm
-    logic [1:0]  rd_sel;     // 0: alu_out, 1: dmem_out, 2: pc_pl4, 3: imm
+    logic [2:0]  rd_sel;     // 0: alu_out, 1: dmem_out, 2: pc_pl4, 3: imm, 4: pc_imm
 
     // Basically wires
     logic [6:0] op_code;
@@ -152,6 +152,7 @@ module top #(
             2'd1:    rd_val = dmem_out;
             2'd2:    rd_val = pc_pl4;
             2'd3:    rd_val = imm;
+            3'd4:    rd_val = pc_imm;
             default: rd_val = 32'd0;
         endcase
     end
@@ -190,9 +191,7 @@ module top #(
                 rd_sel  = 2'd3; // imm
             end
             U_AUIPC: begin
-                sel_op1 = 1'b1; // PC
-                sel_op2 = 1'b1; // imm
-                rd_sel  = 2'd0; // alu_out (PC + imm)
+                rd_sel  = 3'd4; // (PC + imm)
             end
             J_JAL, I_JALR: begin
                 rd_sel  = 2'd2; // pc_pl4
@@ -218,6 +217,14 @@ module top #(
             7'b1101111: current_instr_type = J_JAL;    // Jump & Link (JAL)
             default:    current_instr_type = UNKNOWN;
         endcase
+    end
+
+    always_ff @(negedge clk) begin
+        if (reset >> 1) begin
+            for (i = 0; i < 32; i++) begin
+                rf[i] <= 0;
+            end
+        end
     end
 
     // RegF
@@ -270,18 +277,17 @@ module top #(
         .clk          (clk),
         .reset        (reset),
         .pc_wrt       (pc_wrt), // If writing to pc this needs to be high
-        .op_code      (op_code), 
+        .op_code      (op_code),
         .imm          (imm),
         .rs1_val      (rs1_val),
-        .branch_taken (branch_taken), // from ALU (but I did this)
+        .branch_taken (branch_taken), // from ALU (but top did this)
         .pc           (PC),
         .pc_pl4       (pc_pl4),
-        .pc_imm       (pc_imm) //// Connect this
+        .pc_imm       (pc_imm) //// Connect this to handle AUIPC
     );
 
     ALU_handler u_alu (
         .funct3          (funct3),
-        // .op_code         (op_code), // Change this to instruction type (ALU will no longer convert for itself)
         .instruction_type (current_instr_type),
         .immediate       (imm), //// ones that use more then 12 bits (u/j) do not interface with ALU -> ALU handles this
         .source_reg1     (alu_op1),

@@ -418,10 +418,9 @@ module memory #(
         end
         else begin
             micros_counter <= micros_counter + 1;
+            reset <= 0;
         end
     end
-
-    assign reset = 0;
 
 endmodule
 
