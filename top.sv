@@ -47,19 +47,11 @@ module top #(
     // Control & mux select signals
     logic        reset;
     // Delay to let FPGA settle
-<<<<<<< HEAD
-    logic [3:0] por_cnt = 4'd0;
-    always_ff @(posedge clk) begin
-        if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
-    end
-    assign reset = (por_cnt != 4'hF); /////Try always comb block -> 
-=======
     // logic [3:0] por_cnt = 4'hF;
     // always_ff @(negedge clk) begin
     //     if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
     // end
     // assign reset = (por_cnt != 4'hF);
->>>>>>> 191e4eb67f812aa7c8c0322179847191e9ba9952
 
     logic        pc_wrt;
     logic        dmem_wren;
