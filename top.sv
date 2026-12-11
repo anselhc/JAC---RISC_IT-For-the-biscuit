@@ -32,7 +32,7 @@ module top #(
     logic [31:0] rs1_val;
     logic [31:0] rs2_val;
     logic [31:0] rd_val;
-    logic rf_wren;
+    logic        rf_wren;
 
     assign rs1 = instr[19:15];
     assign rs2 = instr[24:20];
@@ -47,11 +47,19 @@ module top #(
     // Control & mux select signals
     logic        reset;
     // Delay to let FPGA settle
+<<<<<<< HEAD
     logic [3:0] por_cnt = 4'd0;
     always_ff @(posedge clk) begin
         if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
     end
     assign reset = (por_cnt != 4'hF); /////Try always comb block -> 
+=======
+    // logic [3:0] por_cnt = 4'hF;
+    // always_ff @(negedge clk) begin
+    //     if (por_cnt != 4'hF) por_cnt <= por_cnt + 4'd1;
+    // end
+    // assign reset = (por_cnt != 4'hF);
+>>>>>>> 191e4eb67f812aa7c8c0322179847191e9ba9952
 
     logic        pc_wrt;
     logic        dmem_wren;
@@ -85,20 +93,20 @@ module top #(
     //
     logic fetch, decode, exec, mem, write;
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
     // FSM cycles through stages
         if (reset) begin
             fetch  <= 1'b1;
             decode <= 1'b0;
             exec   <= 1'b0;
             mem    <= 1'b0;
-            write     <= 1'b0;
+            write  <= 1'b0;
         end else begin
             fetch  <= write;
             decode <= fetch;
             exec   <= decode;
             mem    <= exec;
-            write     <= mem;
+            write  <= mem;
         end
     end
 
@@ -220,9 +228,17 @@ module top #(
         endcase
     end
 
+    always_ff @(negedge clk) begin
+        if (reset >> 1) begin
+            for (i = 0; i < 32; i++) begin
+                rf[i] <= 0;
+            end
+        end
+    end
+
     // RegF
     integer i;
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (reset) begin
             for (i = 0; i < 32; i++) begin
                 rf[i] <= 0;
@@ -258,7 +274,7 @@ module top #(
     end
 
     // IR
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (reset) begin
             instr <= 32'h00000013;
         end else if (ir_write) begin
@@ -301,8 +317,8 @@ module top #(
         .imem_address  (PC),
         .imem_data_out (imem_data),
         .dmem_data_out (dmem_out),
-        .reset         (mem_reset_unused),
-        .led           (),          // Connect to LED as needed
+        .reset         (reset),
+        .led           (),          // Connect to a top-level port if needed
         .red           (RGB_R),
         .green         (RGB_G),
         .blue          (RGB_B)
