@@ -1,0 +1,7 @@
+song 0x00000000
+hcb 0x00000028
+four 0x0000004c
+four_loop 0x00000054
+play 0x00000064
+delay 0x00000080
+delay_inner 0x00000084
