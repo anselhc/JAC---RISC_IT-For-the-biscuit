@@ -8,9 +8,6 @@ module top #(
     parameter CLK_FREQ              = 12000000
     )(
     input  logic clk,
-    output logic RGB_R,
-    output logic RGB_G,
-    output logic RGB_B,
     output logic speaker_out
 );
 
@@ -309,11 +306,7 @@ module top #(
         .imem_address  (PC),
         .imem_data_out (imem_data),
         .dmem_data_out (dmem_out),
-        .reset         (reset),
-        .led           (),          // Connect to a top-level port if needed
-        .red           (RGB_R),
-        .green         (RGB_G),
-        .blue          (RGB_B)
+        .reset         (reset)
     );
 
     speaker_peripheral u_speaker (

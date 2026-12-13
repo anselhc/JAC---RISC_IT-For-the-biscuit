@@ -15,13 +15,9 @@
 // read from as words. Word accesses are aligned to four-byte boundaries. 
 // Addresses outside the instruction memory range are read as 32'd0.
 //
-// The memory module also implements some memory-mapped peripherals: 8-bit PWM 
-// generators for each of the user LED (0xFFFFFFFF, R/W), RED (0xFFFFFFFE, R/W), 
-// GREEN (0xFFFFFFFD, R/W), and BLUE (0xFFFFFFFC, R/W), a running timer that 
-// counts the number of milliseconds (mod 2^32) since the processor 
-// started (0xFFFFFFF8, R), and a running timer that counts the number of 
-// microseconds (mod 2^32) since the processor started (0xFFFFFFF4, R). These 
-// can be accessed through the data memory ports.
+// The memory module also implements a memory-mapped running timer that counts
+// the number of microseconds (mod 2^32) since the processor started
+// (0xFFFFFFF4, R), accessible through the data memory ports.
 
 module memory #(
     parameter IMEM_INIT_FILE_PREFIX = "", 
@@ -36,22 +32,16 @@ module memory #(
     input logic     [31:0] imem_address, 
     output logic    [31:0] imem_data_out, 
     output logic    [31:0] dmem_data_out, 
-    output logic    reset, 
-    output logic    led,                    // Active-high PWM output for user LED
-    output logic    red,                    // Active-high PWM output for red LED
-    output logic    green,                  // Active-high PWM output for green LED
-    output logic    blue                    // Active-high PWM output for blue LED
+    output logic    reset
 );
 
     // localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
     localparam TICKS_PER_MICROSECOND = CLK_FREQ / 1000000;
 
     // Declare variables associated with memory-mapped peripherals
-    logic [31:0] leds = 32'd0;              // Address 0xFFFFFFFC, R/W, four 8-bit PWM duty-cycle values for the user LED and the RGB LEDs
     // logic [31:0] millis = 32'd0;            // Address 0xFFFFFFF8, R, count of milliseconds since processor started (mod 2^32)
     logic [31:0] micros = 32'd0;            // Address 0xFFFFFFF4, R, count of microseconds since processor started (mod 2^32)
 
-    logic [7:0] pwm_counter = 8'd0;
     // logic [$clog2(TICKS_PER_MILLISECOND) - 1:0] millis_counter = '0;
     logic [$clog2(TICKS_PER_MICROSECOND) - 1:0] micros_counter = '0;
 
@@ -83,7 +73,6 @@ module memory #(
     logic dmem_halfword = 1'b0;
     logic dmem_unsigned = 1'b0;
 
-    logic is_leds;
     // logic is_millis;
     logic is_micros;
     logic is_dmem;
@@ -202,7 +191,6 @@ module memory #(
     );
 
     // Handle data memory reads / writes
-    assign is_leds = (dmem_address[31:2] == 30'h3FFFFFFF);
     // assign is_millis = (dmem_address[31:2] == 30'h3FFFFFFE);
     assign is_micros = (dmem_address[31:2] == 30'h3FFFFFFD);
     assign is_dmem = (dmem_address[31:12] == 20'd0);
@@ -218,13 +206,7 @@ module memory #(
     end
 
     always_ff @(negedge clk) begin
-        if (is_leds) begin
-            dmem_data_value <= leds;
-        end
-        // else if (is_millis) begin
-        //     dmem_data_value <= millis;
-        // end
-        else if (is_micros) begin
+        if (is_micros) begin
             dmem_data_value <= micros;
         end
         else begin
@@ -365,39 +347,6 @@ module memory #(
             endcase
         end
     end
-
-    // Handle word, half word, and byte writes to the LEDs peripheral register
-    always_ff @(negedge clk) begin
-        if (dmem_wren && is_leds) begin
-            if (funct3[1]) begin
-                leds <= dmem_data_in;
-            end
-            else if (funct3[0]) begin
-                if (dmem_address[1])
-                    leds[31:16] <= dmem_data_in[15:0];
-                else
-                    leds[15:0] <= dmem_data_in[15:0];
-            end
-            else begin
-                unique case (dmem_address[1:0])
-                    2'b00: leds[7:0] <= dmem_data_in[7:0];
-                    2'b01: leds[15:8] <= dmem_data_in[7:0];
-                    2'b10: leds[23:16] <= dmem_data_in[7:0];
-                    2'b11: leds[31:24] <= dmem_data_in[7:0];
-                endcase
-            end
-        end
-    end
-
-    // Implement PWM control for LED / RGB outputs
-    always_ff @(negedge clk) begin
-        pwm_counter <= pwm_counter + 1;
-    end
-
-    assign led = (pwm_counter < leds[31:24]);
-    assign red = (pwm_counter < leds[23:16]);
-    assign green = (pwm_counter < leds[15:8]);
-    assign blue = (pwm_counter < leds[7:0]);
 
     // Implement millis counter
     // always_ff @(negedge clk) begin

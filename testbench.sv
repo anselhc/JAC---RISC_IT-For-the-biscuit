@@ -23,8 +23,8 @@
 
 module riscv_tb; 
 
-    logic clk = 0; 
-    logic RGB_R, RGB_G, RGB_B; // Unused but defined in top
+    logic clk = 0;
+    logic speaker_out; // Unused but defined in top
 
     integer cycle; // Loop counter for the number of clock cycles we have waited
     integer r; // Register number currently being checked (0 - 31)
@@ -33,11 +33,9 @@ module riscv_tb;
     logic [31:0] word; // Memory word located at a given address
 
     top u0 ( 
-        .clk            (clk), 
-        .RGB_R          (RGB_R), 
-        .RGB_G          (RGB_G), 
-        .RGB_B          (RGB_B) 
-    ); 
+        .clk            (clk),
+        .speaker_out    (speaker_out)
+    );
 
     // Logic flow:
     // 1. Run the processor until it reaches the final loop
