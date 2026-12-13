@@ -13,6 +13,9 @@ set_io -nowarn RGB_R    41
 # 12-MHz CMOS oscillator
 set_io -nowarn clk      20
 
+# Speaker Out
+set_io -nowarn speaker_out 36
+
 # I/O pins routed to left header
 set_io -nowarn _31b     18
 set_io -nowarn _29b     19
@@ -40,4 +43,3 @@ set_io -nowarn _5a      45
 set_io -nowarn _3b      44
 set_io -nowarn _49a     43
 set_io -nowarn _45a     37
-set_io -nowarn _48b     36
