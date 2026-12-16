@@ -1,3 +1,6 @@
+// Uses a phase accumulator to generate a square wave based on the frequency stored in register file. When reset is high or freq is 0, the accumulator is cleared and speaker_out is held low. 
+// Otherwise, the accum variable grows with each clock cycle until it reaches half the clock frequency and toggles speaker_out to create the wave.
+
 module speaker_peripheral #(
     parameter CLK_FREQ = 12000000    // Theoretically 12,000,000 MHZ clk
 )    
