@@ -2,7 +2,6 @@
 import instruction_type_pkg::*;
 
 module top #(
-    /// IDK what these do but memory module doesn't work without them
     parameter IMEM_INIT_FILE_PREFIX = "hot_cross_buns",
     parameter DMEM_INIT_FILE_PREFIX = "",
     parameter CLK_FREQ              = 12000000
